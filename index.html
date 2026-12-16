@@ -316,6 +316,17 @@ button{font-family:inherit}
 <div id="dead"><div>You died<small id="deadt">Back in the village…</small></div></div>
 <div id="done"><div class="card"><h1>Tutorial complete</h1><p>You have a sword, a shield and five skills. The ford is safe.</p><p>An old Gnarlwood Brute (Elite) waits in the north-east clearing if you want a real fight.</p><button class="btn" id="again" type="button">Keep exploring</button><button class="btn ghost" id="newchar" type="button">Make a new hero</button><p class="credits">Credits: motion capture from <a href="https://www.ianxmason.com/100style/" target="_blank" rel="noopener">the 100STYLE dataset by Ian Mason</a> (CC BY 4.0). Base bodies built from MakeHuman / MPFB 2 assets (CC0).</p></div></div>
 <script>try{if(sessionStorage.getItem("ags.upright"))document.documentElement.classList.add("upright")}catch(e){}document.getElementById("rotate-ok").onclick=function(){document.documentElement.classList.add("upright");try{sessionStorage.setItem("ags.upright","1")}catch(e){}dispatchEvent(new Event("resize"))};</script>
-<script src="game.js"></script>
+<script>
+// If anything fails while loading, say so on screen instead of hanging on "Preparing the world".
+(function () {
+  var shown = false;
+  function say(msg) { var l = document.getElementById('loading'), p = l && l.querySelector('p'); if (!p || shown || getComputedStyle(l).display === 'none') return; shown = true; p.innerHTML = msg; }
+  window.addEventListener('error', function (e) { say('Something went wrong while loading (' + String(e.message || e.type).slice(0, 120) + '). Please reload the page.'); });
+  window.addEventListener('unhandledrejection', function (e) { say('Something went wrong while loading (' + String((e.reason && e.reason.message) || e.reason).slice(0, 120) + '). Please reload the page.'); });
+  setTimeout(function () { say('Still loading. On a slow connection this can take a minute. If it stays here, please reload the page.'); }, 45000);
+})();
+window.__V = 'mxqpkhzc';
+</script>
+<script src="game.js?v=mxqpkhzc"></script>
 </body>
 </html>
