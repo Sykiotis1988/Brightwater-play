@@ -249,11 +249,12 @@ button{font-family:inherit}
 }
 @media (orientation:portrait){#creator .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:50vh}#cc-title{display:none}}
 .cc-faces{grid-template-columns:repeat(3,1fr)!important}.cc-faces button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px!important}.cc-faces .fimg{width:100%;aspect-ratio:1;border-radius:8px;background:#1a120a center/cover;box-shadow:inset 0 0 0 1px #5a4020}
+.credits{font-size:12px;color:#b8a27a;margin-top:12px}.credits a{color:#d9c08a}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="loading"><div class="card"><h1>Brightwater Hamlet</h1><p>Preparing the world…</p></div></div>
+<div id="loading"><div class="card"><h1>Brightwater Hamlet</h1><p>Preparing the world…</p><p class="credits">Credits: motion capture from <a href="https://www.ianxmason.com/100style/" target="_blank" rel="noopener">the 100STYLE dataset by Ian Mason</a> (CC BY 4.0). Base bodies built from MakeHuman / MPFB 2 assets (CC0).</p></div></div>
 <div id="rotate"><div><svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#f6d27a" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="#f6d27a"/></svg><div>Turn your phone sideways</div><p>The game plays best in landscape.<br>If nothing happens, your phone's rotation lock is on: swipe down from the top-right corner and tap the padlock.</p><button class="btn" id="rotate-ok" type="button">Play upright anyway</button></div></div>
 <div id="creator">
   <div id="cc-title"><b>Create your hero</b><span>Drag the hero to turn them around.</span></div>
@@ -313,7 +314,7 @@ button{font-family:inherit}
 </div>
 <div id="dialog"><button id="dlg-x" type="button" aria-label="Close">×</button><div id="dlg-port"></div><div id="dlg-name"></div><div id="dlg-title"></div><div id="dlg-text"></div><button id="dlg-ok" type="button">Continue</button></div>
 <div id="dead"><div>You died<small id="deadt">Back in the village…</small></div></div>
-<div id="done"><div class="card"><h1>Tutorial complete</h1><p>You have a sword, a shield and five skills. The ford is safe.</p><p>An old Gnarlwood Brute (Elite) waits in the north-east clearing if you want a real fight.</p><button class="btn" id="again" type="button">Keep exploring</button><button class="btn ghost" id="newchar" type="button">Make a new hero</button></div></div>
+<div id="done"><div class="card"><h1>Tutorial complete</h1><p>You have a sword, a shield and five skills. The ford is safe.</p><p>An old Gnarlwood Brute (Elite) waits in the north-east clearing if you want a real fight.</p><button class="btn" id="again" type="button">Keep exploring</button><button class="btn ghost" id="newchar" type="button">Make a new hero</button><p class="credits">Credits: motion capture from <a href="https://www.ianxmason.com/100style/" target="_blank" rel="noopener">the 100STYLE dataset by Ian Mason</a> (CC BY 4.0). Base bodies built from MakeHuman / MPFB 2 assets (CC0).</p></div></div>
 <script>try{if(sessionStorage.getItem("ags.upright"))document.documentElement.classList.add("upright")}catch(e){}document.getElementById("rotate-ok").onclick=function(){document.documentElement.classList.add("upright");try{sessionStorage.setItem("ags.upright","1")}catch(e){}dispatchEvent(new Event("resize"))};</script>
 <script src="game.js"></script>
 </body>
