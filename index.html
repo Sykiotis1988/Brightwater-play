@@ -153,7 +153,16 @@ button{font-family:inherit}
   .touch-only{display:block}.desk-only{display:none}
   .slot .key{display:none}
 }
-@media (pointer:coarse) and (orientation:portrait){#rotate{display:grid}}
+@media (pointer:coarse) and (orientation:portrait){html:not(.upright) #rotate{display:grid}
+  :root{--s:.62}
+  #tf{left:calc(10px + var(--sl));top:calc(8px + var(--st) + 70px)}
+  #tracker{top:calc(8px + var(--st) + 140px * var(--s) + 20px)}
+  #hint{top:auto;bottom:calc(200px * var(--s) + 140px);width:92vw}
+  #ab{bottom:calc(6px + var(--sb))}#skillbar{gap:4px}#abplate .cap{display:none}#abplate{padding:6px 8px}
+  #bagbtn{bottom:calc(100px + var(--sb))}#bag{bottom:calc(160px + var(--sb))}
+  #stick{bottom:calc(120px + var(--sb))}
+  #talk{bottom:calc(120px * var(--s) + 150px + var(--sb))}
+}
 @media (max-height:560px){:root{--s:.78}}
 @media (max-height:430px){:root{--s:.66}#hint{font-size:13px;padding:5px 9px;width:min(380px,48vw)}#banner{top:24%}}
 @media (max-height:360px){:root{--s:.58}}
@@ -223,12 +232,13 @@ button{font-family:inherit}
   #cc-name-err{min-height:0}
   #cc-title b{font-size:20px}#cc-title{top:8px}
 }
+@media (orientation:portrait){#creator .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:50vh}#cc-title{display:none}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="loading"><div class="card"><h1>Brightwater Hamlet</h1><p>Preparing the world…</p></div></div>
-<div id="rotate"><div><svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#f6d27a" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="#f6d27a"/></svg><div>Turn your phone sideways</div><p>The game plays in landscape.</p></div></div>
+<div id="rotate"><div><svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#f6d27a" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="#f6d27a"/></svg><div>Turn your phone sideways</div><p>The game plays best in landscape.<br>If nothing happens, your phone's rotation lock is on: swipe down from the top-right corner and tap the padlock.</p><button class="btn" id="rotate-ok" type="button">Play upright anyway</button></div></div>
 <div id="creator">
   <div id="cc-title"><b>Create your hero</b><span>Drag the hero to turn them around.</span></div>
   <div class="panel">
@@ -287,6 +297,7 @@ button{font-family:inherit}
 <div id="dialog"><button id="dlg-x" type="button" aria-label="Close">×</button><div id="dlg-port"></div><div id="dlg-name"></div><div id="dlg-title"></div><div id="dlg-text"></div><button id="dlg-ok" type="button">Continue</button></div>
 <div id="dead"><div>You died<small id="deadt">Back in the village…</small></div></div>
 <div id="done"><div class="card"><h1>Tutorial complete</h1><p>You have a sword, a shield and five skills. The ford is safe.</p><p>An old Gnarlwood Brute (Elite) waits in the north-east clearing if you want a real fight.</p><button class="btn" id="again" type="button">Keep exploring</button><button class="btn ghost" id="newchar" type="button">Make a new hero</button></div></div>
+<script>try{if(sessionStorage.getItem("ags.upright"))document.documentElement.classList.add("upright")}catch(e){}document.getElementById("rotate-ok").onclick=function(){document.documentElement.classList.add("upright");try{sessionStorage.setItem("ags.upright","1")}catch(e){}dispatchEvent(new Event("resize"))};</script>
 <script src="game.js"></script>
 </body>
 </html>
