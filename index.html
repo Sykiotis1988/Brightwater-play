@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Brightwater Hamlet: starting area</title>
+<meta name="claude:search" content="Playable starting area for a fantasy online RPG: create a male or female hero (hairstyle, skin, eyes, facial hair, face, body), name them, then arrive in a riverside village. A warden gives you a sword and a quest to slay five mossback wolves across the bridge; return for a shield. Classic MMO interface with a centred skill bar, unit frames and minimap; keyboard and mouse or touch controls in landscape.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#d9a632;--gold2:#f6d27a;--goldd:#7a5718;--bronze:#9a6a2a;--teal:#2f7f86;--ink:#fff6e2;--panel:rgba(22,16,10,.86);--wood1:#3a2716;--wood2:#1d130a;--s:1;
+--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0b08;color:var(--ink);font:15px/1.35 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+.touch-only{display:none}
+/* ---------- unit frames ---------- */
+.uf{position:absolute;display:flex;align-items:center;transform-origin:top left;transform:scale(var(--s))}
+.uf .ring{position:relative;width:84px;height:84px;border-radius:50%;flex:none;z-index:2;
+  background:radial-gradient(circle at 50% 50%,transparent 58%,#000 59%,#000 62%,var(--gold2) 63%,var(--gold) 70%,var(--goldd) 80%,#2a1a08 86%,#000 87%);
+  box-shadow:0 4px 12px rgba(0,0,0,.7)}
+.uf .portrait{position:absolute;inset:9px;border-radius:50%;background:#2a1e14 center/cover;box-shadow:inset 0 0 12px #000}
+.uf .lvlb{position:absolute;left:-4px;bottom:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px "Alegreya Sans";color:#fff2c8;background:radial-gradient(circle at 35% 30%,#7a4a18,#2a1606);border:2px solid var(--gold);box-shadow:0 0 0 1px #000,0 2px 4px #000}
+.uf .plate{position:relative;margin-left:-18px;padding:6px 12px 7px 26px;width:236px;border-radius:0 12px 12px 0;
+  background:linear-gradient(180deg,rgba(58,39,22,.96),rgba(22,14,7,.96));border:2px solid var(--gold);border-left:0;
+  box-shadow:0 0 0 1px #000,0 6px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,160,.25)}
+.uf .name{font:800 14px/1 Cinzel,serif;color:var(--gold2);text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.uf .name small{font:800 11px "Alegreya Sans";color:#ffcf6a}
+.bar{position:relative;height:17px;border-radius:3px;background:linear-gradient(#050302,#1a120a);border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(217,166,50,.5),inset 0 2px 4px #000;overflow:hidden}
+.bar+.bar{margin-top:3px}
+.bar i{position:absolute;inset:0;width:100%;transform-origin:left;transition:transform .12s linear}
+.bar i.v::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.05))}
+.bar b{position:absolute;inset:0;font:800 12px/17px "Alegreya Sans";text-align:center;text-shadow:0 1px 2px #000,0 0 3px #000;color:#fff;z-index:2}
+.bar .lag{background:#f3e3b0;opacity:.7;transition:transform .5s ease .25s}
+.hp i.v{background:linear-gradient(180deg,#86e872,#3fae3a 45%,#1d6a1b)}
+.mp{height:12px}.mp b{font-size:10.5px;line-height:12px}
+.mp i.v{background:linear-gradient(180deg,#8cb8ff,#3a78e0 45%,#1b3f8f)}
+.foe i.v{background:linear-gradient(180deg,#ff8a6a,#c8321e 45%,#6e1408)}
+.absorb{background:repeating-linear-gradient(135deg,rgba(255,255,255,.85) 0 4px,rgba(200,230,255,.6) 4px 8px)!important}
+.auras{display:flex;gap:3px;margin-top:4px;min-height:20px;position:absolute;top:100%;left:26px}
+.aura{width:20px;height:20px;border-radius:4px;border:1px solid var(--gold);position:relative;font:800 10px/20px "Alegreya Sans";text-align:center;box-shadow:0 1px 3px #000}
+.aura span{position:absolute;right:-3px;bottom:-5px;font-size:10px;text-shadow:0 0 2px #000,0 0 2px #000}
+.aura.bad{border-color:#ff5a3a}
+#pf{left:calc(10px + var(--sl));top:calc(8px + var(--st))}
+#tf{left:calc(10px + var(--sl) + 330px * var(--s));top:calc(8px + var(--st));flex-direction:row-reverse;transition:opacity .2s}
+#tf .plate{margin-left:0;margin-right:-18px;padding:6px 26px 7px 12px;border-radius:12px 0 0 12px;border:2px solid var(--gold);border-right:0}
+#tf .auras{left:12px}
+#tf.hidden{opacity:0}
+#tf .wings{position:absolute;right:-26px;top:-22px;width:136px;height:128px;pointer-events:none;display:none;z-index:3}
+#tf.elite .wings{display:block}
+.cast{height:13px;display:none;margin-top:3px}
+.cast.on{display:block}
+.cast i.v{background:linear-gradient(180deg,#ffe58a,#e0a820 50%,#8a5a08)}
+.cast.locked i.v{background:linear-gradient(180deg,#cfcfcf,#8a8a8a 50%,#4a4a4a)}
+.cast b{font-size:10.5px;line-height:13px}
+/* ---------- minimap + tracker ---------- */
+#mm{position:absolute;right:calc(14px + var(--sr));top:calc(8px + var(--st));width:190px;transform-origin:top right;transform:scale(var(--s));pointer-events:auto}
+#zone{text-align:center;font:800 13px Cinzel,serif;color:var(--gold2);text-shadow:0 1px 2px #000;margin:0 auto 4px;padding:3px 10px;width:max-content;max-width:100%;border-radius:10px;background:linear-gradient(180deg,rgba(58,39,22,.95),rgba(22,14,7,.95));border:1px solid var(--gold)}
+#mmring{position:relative;width:170px;height:170px;margin:0 auto;border-radius:50%;padding:7px;background:conic-gradient(from 0deg,var(--gold2),var(--goldd),var(--gold),var(--goldd),var(--gold2),var(--goldd),var(--gold),var(--goldd),var(--gold2));box-shadow:0 0 0 2px #000,0 6px 16px rgba(0,0,0,.7)}
+#minimap{width:100%;height:100%;border-radius:50%;display:block;background:#4b6a34;box-shadow:inset 0 0 14px #000}
+#mmring .n{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:800 12px Cinzel,serif;color:#fff;background:#3a2716;border:1px solid var(--gold);border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+#tracker{position:absolute;right:calc(14px + var(--sr));top:calc(8px + var(--st) + 218px * var(--s));width:240px;transform-origin:top right;transform:scale(var(--s));text-shadow:0 1px 2px #000,0 0 4px #000;font-size:14px}
+#tracker h4{margin:0 0 3px;font:800 15px Cinzel,serif;color:var(--gold2)}
+#tracker .obj{color:#f1e4c8}#tracker .obj b{color:#fff}
+#tracker .obj.done{color:#9fe870}
+#tracker .sub{color:#d8c49c;font-size:12.5px;margin-top:2px}
+#tracker.pulse h4{animation:tpulse 1s}
+@keyframes tpulse{30%{color:#fff;text-shadow:0 0 12px #ffd27a}}
+/* ---------- action bar ---------- */
+#ab{position:absolute;left:50%;bottom:calc(6px + var(--sb));transform:translateX(-50%) scale(var(--s));transform-origin:bottom center;pointer-events:auto;display:flex;flex-direction:column;align-items:center}
+#abplate{position:relative;display:flex;align-items:center;padding:8px 14px 8px;border-radius:12px 12px 6px 6px;
+  background:linear-gradient(180deg,#4a3220,#26180c 60%,#1a1007);border:2px solid var(--gold);box-shadow:0 0 0 1px #000,0 -2px 18px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,160,.25),inset 0 -6px 10px rgba(0,0,0,.5)}
+#abplate .cap{position:absolute;bottom:-8px;width:74px;height:86px;pointer-events:none}
+#abplate .cap.l{left:-62px}#abplate .cap.r{right:-62px;transform:scaleX(-1)}
+#skillbar{display:flex;gap:6px}
+.slot{position:relative;width:56px;height:56px;border-radius:6px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 40%,#2a2016,#0c0805);touch-action:none;
+  box-shadow:0 0 0 2px #000,0 0 0 3px var(--bronze),inset 0 0 8px #000}
+.slot svg{width:100%;height:100%;display:block}
+.slot .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) var(--a,0deg),transparent 0);pointer-events:none}
+.slot .cdt{position:absolute;inset:0;display:grid;place-items:center;font:800 21px "Alegreya Sans";color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
+.slot .key{position:absolute;right:4px;top:1px;font:800 13px "Alegreya Sans";color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.slot .cost{position:absolute;left:3px;bottom:1px;font:800 11px "Alegreya Sans";color:#9cc2ff;text-shadow:0 0 3px #000,0 0 2px #000}
+.slot.empty{cursor:default;background:repeating-linear-gradient(135deg,#140d07 0 6px,#1b130b 6px 12px)}
+.slot.empty .cost{display:none}
+.slot .lock{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,6,2,.7)}
+.slot .lock svg{width:42%;height:42%}
+.slot.locked .lock{display:grid}
+.slot.locked>svg{filter:grayscale(1) brightness(.45)}
+.slot.locked .cost{opacity:.35}
+.slot.nomana>svg{filter:saturate(.2) brightness(.6) sepia(1) hue-rotate(180deg)}
+.slot.range::after{content:"";position:absolute;inset:0;background:rgba(200,30,20,.35)}
+.slot.flash{box-shadow:0 0 0 2px #000,0 0 0 3px var(--gold2),0 0 16px 4px var(--gold2)}
+.slot.ready-pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.1)}}
+.slot.active{box-shadow:0 0 0 2px #000,0 0 0 3px #7ff0ff,0 0 14px 4px #7ff0ff}
+.slot.unlock{animation:unlock 1.4s}
+@keyframes unlock{0%,100%{transform:scale(1)}20%{transform:scale(1.25);box-shadow:0 0 0 2px #fff3c4,0 0 30px 10px #ffd27a}}
+#xp{position:relative;width:100%;height:12px;margin-top:4px;border-radius:3px;background:#0a0604;border:1px solid #000;box-shadow:inset 0 0 0 1px var(--goldd);overflow:hidden}
+#xp i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(180deg,#d68cff,#8a3ad0 50%,#4a1a7a);transition:transform .4s}
+#xp b{position:absolute;inset:0;font:800 10.5px/12px "Alegreya Sans";text-align:center;text-shadow:0 1px 2px #000}
+#xp::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.6) calc(10% - 1px) 10%);z-index:1}
+#tip{position:absolute;bottom:calc(120px * var(--s) + var(--sb));left:50%;transform:translateX(-50%);width:min(330px,92vw);background:linear-gradient(180deg,rgba(30,22,12,.97),rgba(14,10,6,.97));border:1px solid var(--gold);border-radius:8px;padding:10px 12px;display:none;box-shadow:0 6px 18px #000a}
+#tip h4{margin:0 0 2px;font:800 15px Cinzel,serif;color:var(--gold2)}
+#tip .meta{color:#9cc2ff;font-size:13px;margin-bottom:4px}
+#tip .locked{margin-top:6px;color:#ffb35a;font-weight:800}
+/* ---------- bag ---------- */
+#bagbtn{position:absolute;right:calc(14px + var(--sr));bottom:calc(10px + var(--sb));width:54px;height:54px;border-radius:10px;border:2px solid var(--gold);background:radial-gradient(circle at 40% 35%,#5a3a20,#1f140a);box-shadow:0 0 0 1px #000,0 4px 10px #000;pointer-events:auto;cursor:pointer;padding:6px;transform-origin:bottom right;transform:scale(var(--s))}
+#bagbtn svg{width:100%;height:100%}
+#bagbtn b{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#c8321e;border:1px solid #000;font:800 12px/18px "Alegreya Sans";color:#fff;display:none}
+#bag{position:absolute;right:calc(14px + var(--sr));bottom:calc(76px * var(--s) + var(--sb));width:252px;transform-origin:bottom right;transform:scale(var(--s));display:none;pointer-events:auto;background:linear-gradient(180deg,rgba(58,39,22,.97),rgba(22,14,7,.97));border:2px solid var(--gold);border-radius:10px;padding:8px 10px 10px;box-shadow:0 0 0 1px #000,0 8px 20px #000}
+#bag h4{margin:0 0 6px;font:800 14px Cinzel,serif;color:var(--gold2);display:flex;justify-content:space-between}
+#bag h4 button{background:none;border:0;color:var(--gold2);font-size:18px;cursor:pointer;line-height:1}
+#baggrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.bslot{position:relative;aspect-ratio:1;border-radius:5px;background:#0c0805;box-shadow:inset 0 0 6px #000,0 0 0 1px #4a3218;display:grid;place-items:center;font-size:22px}
+.bslot svg{width:80%;height:80%}
+.bslot b{position:absolute;right:2px;bottom:0;font:800 11px "Alegreya Sans";text-shadow:0 0 3px #000}
+#bagtip{font-size:12.5px;color:#d8c49c;margin-top:6px;min-height:17px}
+/* ---------- messages ---------- */
+#err{position:absolute;top:24%;left:0;right:0;text-align:center;font:800 17px "Alegreya Sans";color:#ff4a3a;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .3s}
+#banner{position:absolute;top:30%;left:0;right:0;text-align:center;font:800 clamp(24px,4.4vw,36px)/1 Cinzel,serif;color:var(--gold2);text-shadow:0 2px 0 #000,0 0 18px rgba(255,190,80,.6);opacity:0;transform:scale(.9);transition:opacity .15s,transform .15s}
+#banner.on{opacity:1;transform:scale(1)}
+#hint{position:absolute;top:calc(8px + var(--st) + 110px * var(--s));left:50%;transform:translateX(-50%);width:min(460px,60vw);background:rgba(20,14,8,.9);border:1px solid var(--gold);border-left:4px solid #ff8a2a;border-radius:8px;padding:8px 12px;font-size:14.5px;display:none;box-shadow:0 4px 12px #0008}
+#hint b{color:#ffb35a}
+#talk{position:absolute;left:50%;bottom:calc(112px * var(--s) + var(--sb));transform:translateX(-50%);display:none;pointer-events:auto;font:800 17px "Alegreya Sans";padding:9px 18px;border-radius:10px;border:2px solid var(--gold2);background:linear-gradient(180deg,#3b8f96,#1f5b61);color:#fff;box-shadow:0 0 18px rgba(80,200,210,.4);cursor:pointer}
+.ft{position:absolute;font:800 22px "Alegreya Sans";color:#fff;text-shadow:0 2px 0 #000,0 0 4px #000;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+.ft.crit{font-size:32px;color:#ffe066}.ft.taken{color:#ff4d3a}.ft.heal{color:#7fe06b}.ft.info{color:#9ff6ff;font-size:19px}.ft.gold{color:var(--gold2);font:800 22px Cinzel,serif}.ft.xp{color:#d68cff;font-size:18px}
+#plates{position:absolute;inset:0;overflow:hidden}
+.mplate{position:absolute;left:0;top:0;width:110px;text-align:center;display:none;opacity:.85}
+.mplate .pn{font:800 12px Cinzel,serif;color:#ffcf9a;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
+.mplate .pn em{font-style:normal;color:#ffd23a;font-size:11px}
+.mplate .bar{height:7px;margin-top:2px;border-radius:2px}
+.mplate .cast{height:6px}
+.mplate.targeted{opacity:1}.mplate.targeted .pn{color:#fff}.mplate.targeted .bar.foe{box-shadow:0 0 0 2px #ffd23a}
+#loot{position:absolute;right:calc(14px + var(--sr));bottom:calc(80px + var(--sb));display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.loot{background:var(--panel);border:1px solid var(--goldd);border-radius:6px;padding:4px 10px;font-weight:800;font-size:14px;animation:lootin .3s}
+.loot em{font-style:normal;color:#64c8ff}.loot.item em{color:#b98cff}
+@keyframes lootin{from{transform:translateX(30px);opacity:0}}
+#dead{position:fixed;inset:0;display:none;place-items:center;background:radial-gradient(transparent,rgba(30,0,0,.65));pointer-events:none}
+#dead div{text-align:center;font:800 40px Cinzel,serif;color:#e8d8c0;text-shadow:0 2px 8px #000}
+#dead small{display:block;font:700 17px "Alegreya Sans";margin-top:8px}
+/* ---------- touch ---------- */
+#stick{position:absolute;left:calc(26px + var(--sl));bottom:calc(26px + var(--sb));width:128px;height:128px;border-radius:50%;border:2px solid rgba(217,166,50,.6);background:radial-gradient(rgba(0,0,0,.2),rgba(0,0,0,.45));pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d27a,#9a6c1c);border:2px solid #000;box-shadow:0 2px 6px #000}
+#rotate{position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;background:#0d0905;padding:24px}
+#rotate div{font:800 22px Cinzel,serif;color:var(--gold2)}
+#rotate svg{width:90px;height:90px;margin-bottom:14px;animation:rot 2.4s infinite}
+#rotate p{color:#d8c49c;font:500 16px "Alegreya Sans",sans-serif}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
+@media (pointer:coarse){
+  .touch-only{display:block}.desk-only{display:none}
+  .slot .key{display:none}
+}
+@media (pointer:coarse) and (orientation:portrait){#rotate{display:grid}}
+@media (max-height:560px){:root{--s:.78}}
+@media (max-height:430px){:root{--s:.66}#hint{font-size:13px;padding:5px 9px;width:min(380px,48vw)}#banner{top:24%}}
+@media (max-height:360px){:root{--s:.58}}
+@media (pointer:coarse) and (max-height:560px){#tracker{display:block}#stick{width:112px;height:112px}#knob{width:50px;height:50px;margin:-25px 0 0 -25px}}
+/* ---------- dialogs and screens ---------- */
+#dialog{position:fixed;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);width:min(640px,92vw);display:none;z-index:4;background:linear-gradient(180deg,#2c1f12,#140e08);border:2px solid var(--gold);border-radius:14px;padding:14px 16px 14px 112px;box-shadow:0 10px 40px #000;min-height:126px;pointer-events:auto}
+#dlg-port{position:absolute;left:14px;top:14px;width:84px;height:84px;border-radius:50%;border:3px solid var(--gold);background:#2a1e14 center/cover;box-shadow:0 0 0 2px #000}
+#dlg-name{font:800 18px Cinzel,serif;color:var(--gold2)}#dlg-title{color:#c8b48c;font-size:13px;margin-bottom:6px}
+#dlg-text{font-size:17px;line-height:1.45;color:#f6ecd6;min-height:50px}
+#dlg-ok{margin-top:10px;float:right;font:800 17px Cinzel,serif;padding:9px 18px;border-radius:10px;border:2px solid var(--gold2);background:linear-gradient(180deg,#3b8f96,#1f5b61);color:#fff;cursor:pointer}
+#dlg-x{position:absolute;right:8px;top:6px;background:none;border:0;color:#c8b48c;font-size:22px;cursor:pointer}
+@media (max-height:430px){#dialog{padding:10px 12px 10px 84px;min-height:0}#dlg-port{width:58px;height:58px;left:12px;top:12px}#dlg-text{font-size:15px;min-height:0}#dlg-ok{font-size:15px;padding:7px 14px;margin-top:6px}}
+#done{position:fixed;inset:0;display:none;place-items:center;background:radial-gradient(rgba(20,14,6,.4),rgba(8,6,4,.85));z-index:6;padding:16px}
+#done .card,#loading .card{max-width:520px;width:100%;background:linear-gradient(180deg,#2c1f12,#140e08);border:2px solid var(--gold);border-radius:14px;padding:20px 22px;box-shadow:0 10px 40px #000;text-align:center}
+#done h1,#loading h1{margin:0;font:800 clamp(24px,6vw,34px)/1.1 Cinzel,serif;color:var(--gold2)}
+#done p{color:#e8d4b0}
+.btn{font:800 18px Cinzel,serif;padding:11px 18px;border-radius:10px;border:2px solid var(--gold2);background:linear-gradient(180deg,#3b8f96,#1f5b61);color:#fff;cursor:pointer;margin:6px}
+.btn.ghost{background:#3a2a16;border-color:var(--gold)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#2a1c0e,#0b0805);z-index:7;padding:16px}
+#loading p{color:#e8d4b0}
+#portal{position:fixed;inset:0;display:none;pointer-events:none;place-items:center;z-index:8;background:radial-gradient(circle,#bff6ff 0%,#3b8f96 25%,#0b1a1c 70%);transition:opacity .9s}
+#portal.out{opacity:0}
+#portal div{text-align:center;font:800 clamp(22px,5vw,34px) Cinzel,serif;color:#fff;text-shadow:0 2px 12px #000}
+#portal small{display:block;font:700 17px "Alegreya Sans";color:#e8fbff;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.slot.ready-pop,.loot,.slot.unlock{animation:none}}
+/* character creation */
+#creator{position:fixed;inset:0;display:none;z-index:3;pointer-events:none}
+#creator .panel{pointer-events:auto;position:absolute;right:18px;top:18px;bottom:18px;width:min(380px,44vw);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(44,31,18,.95),rgba(20,14,8,.95));border:2px solid var(--gold);border-radius:14px;box-shadow:0 10px 40px #000;overflow:hidden}
+#creator header{padding:14px 16px 8px}
+#creator h1{margin:0;font:800 24px Cinzel,serif;color:var(--gold2)}
+#creator .lead{color:#c8b48c;font-size:13.5px;margin-top:2px}
+#cc-sex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#cc-sex button,#cc-tabs button,.cc-choices button{font:800 15px "Alegreya Sans";padding:9px;border-radius:8px;border:1px solid var(--goldd);background:#2a1e12;color:#e8d4b0;cursor:pointer}
+#cc-sex button{font:800 17px Cinzel,serif}
+#cc-sex button.on,#cc-tabs button.on,.cc-choices button.on{background:linear-gradient(180deg,#3b8f96,#1f5b61);border-color:var(--gold2);color:#fff}
+#cc-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px 8px}
+#cc-body{flex:1;overflow:auto;padding:0 16px 8px}
+#cc-body h3{font:800 14px Cinzel,serif;color:var(--gold2);margin:12px 0 6px;letter-spacing:.03em}
+.cc-slider{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;margin:7px 0;color:#f1e4c8;font-weight:700}
+.cc-slider input{width:100%;accent-color:#d9a632}
+.cc-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.cc-swatches button{width:30px;height:30px;border-radius:50%;border:2px solid #000;box-shadow:0 0 0 1px var(--goldd);cursor:pointer}
+.cc-swatches button.on{box-shadow:0 0 0 3px var(--gold2)}
+.cc-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#creator footer{padding:10px 16px 14px;border-top:1px solid var(--goldd);background:rgba(0,0,0,.25)}
+.cc-namerow{display:flex;gap:6px}
+#cc-name{flex:1;font:800 18px "Alegreya Sans";padding:9px 10px;border-radius:8px;border:1px solid var(--gold);background:#0d0905;color:#fff;user-select:text;-webkit-user-select:text}
+.small-btn{font:800 13px "Alegreya Sans";padding:6px 10px;border-radius:8px;border:1px solid var(--goldd);background:#2a1e12;color:#e8d4b0;cursor:pointer}
+#cc-name-err{color:#ff8a6a;font-size:13px;min-height:16px;margin-top:3px}
+#cc-enter{width:100%;margin-top:6px;font:800 19px Cinzel,serif;padding:12px;border-radius:10px;border:2px solid var(--gold2);background:linear-gradient(180deg,#3b8f96,#1f5b61);color:#fff;cursor:pointer;box-shadow:0 0 18px rgba(80,200,210,.35)}
+#cc-enter:disabled{opacity:.5;cursor:default;box-shadow:none}
+#cc-hintl{position:absolute;left:24px;bottom:22px;color:#c8b48c;font-size:14px;pointer-events:none}
+#cc-title{position:absolute;left:24px;top:18px;pointer-events:none}
+#cc-title b{display:block;font:800 30px Cinzel,serif;color:var(--gold2);text-shadow:0 2px 8px #000}
+#cc-title span{color:#c8b48c}
+#creator .panel{right:calc(18px + var(--sr))}
+#cc-title{left:calc(24px + var(--sl))}
+@media (max-height:560px){
+  #creator .panel{top:8px;bottom:8px;right:calc(8px + var(--sr));width:min(360px,46vw)}
+  #creator header{padding:8px 12px 4px}#creator h1{font-size:17px}#creator .lead{display:none}
+  #cc-sex{margin-top:5px;gap:6px}#cc-sex button{padding:6px;font-size:15px}
+  #cc-tabs{padding:0 12px 5px}#cc-tabs button,.cc-choices button{padding:6px;font-size:13.5px}
+  #cc-body{padding:0 12px 4px}#cc-body h3{margin:8px 0 4px;font-size:12.5px}
+  .cc-slider{margin:4px 0;font-size:13.5px;grid-template-columns:84px 1fr}
+  .cc-swatches button{width:26px;height:26px}
+  #creator footer{padding:6px 12px 8px}#cc-name{font-size:16px;padding:6px 8px}#cc-enter{padding:8px;font-size:16px;margin-top:3px}
+  #cc-name-err{min-height:0}
+  #cc-title b{font-size:20px}#cc-title{top:8px}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="loading"><div class="card"><h1>Brightwater Hamlet</h1><p>Preparing the world…</p></div></div>
+<div id="rotate"><div><svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#f6d27a" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="#f6d27a"/></svg><div>Turn your phone sideways</div><p>The game plays in landscape.</p></div></div>
+<div id="creator">
+  <div id="cc-title"><b>Create your hero</b><span>Drag the hero to turn them around.</span></div>
+  <div class="panel">
+    <header><h1>Character creation</h1><div class="lead">Every hero starts with nothing but simple cloth. Weapons are earned in the world.</div><div id="cc-sex"></div></header>
+    <div id="cc-tabs"><button type="button" data-tab="body" class="on">Body</button><button type="button" data-tab="face">Face</button><button type="button" data-tab="hair">Hair</button></div>
+    <div id="cc-body"></div>
+    <footer>
+      <div class="cc-namerow"><input id="cc-name" maxlength="16" placeholder="Name your hero" autocomplete="off" autocapitalize="words" spellcheck="false"><button type="button" class="small-btn" id="cc-random-name" title="Suggest a name">Suggest</button><button type="button" class="small-btn" id="cc-randomize" title="Randomise the look">Random look</button></div>
+      <div id="cc-name-err"></div>
+      <button id="cc-enter" type="button" disabled>Enter the world</button>
+    </footer>
+  </div>
+</div>
+<div id="portal"><div>Welcome, <span id="portal-name"></span><small>Travelling to Brightwater Hamlet…</small></div></div>
+<div id="hud">
+  <div id="plates"></div>
+  <div id="pf" class="uf">
+    <div class="ring"><div class="portrait" id="pport"></div><div class="lvlb" id="plvl">1</div></div>
+    <div class="plate">
+      <div class="name"><span id="pname">Hero</span></div>
+      <div class="bar hp" id="php"><i class="lag"></i><i class="v"></i><i class="absorb" style="transform:scaleX(0)"></i><b></b></div>
+      <div class="bar mp" id="pmp"><i class="v"></i><b></b></div>
+      <div class="auras" id="pauras"></div>
+    </div>
+  </div>
+  <div id="tf" class="uf hidden">
+    <svg class="wings" viewBox="0 0 136 128" aria-hidden="true"><g fill="#d9a632" stroke="#4a2e08" stroke-width="2"><path d="M70 18 C 96 2, 126 10, 132 34 C 118 26, 104 28, 98 36 C 116 36, 128 48, 128 66 C 114 54, 100 54, 92 60 C 104 66, 110 78, 106 94 C 96 80, 84 76, 76 78Z"/></g><g fill="none" stroke="#fff0b8" stroke-width="1.6" opacity=".7"><path d="M82 26 C 100 16, 118 20, 124 30"/><path d="M90 44 C 106 42, 118 50, 122 58"/></g><circle cx="74" cy="22" r="6" fill="#2f7f86" stroke="#4a2e08" stroke-width="2"/></svg>
+    <div class="ring"><div class="portrait" id="tport"></div><div class="lvlb" id="trank">1</div></div>
+    <div class="plate">
+      <div class="name"><span id="tname"></span><small id="tclass"></small></div>
+      <div class="bar foe hp" id="thp"><i class="lag"></i><i class="v"></i><b></b></div>
+      <div class="bar cast" id="tcast"><i class="v"></i><b></b></div>
+      <div class="auras" id="tauras"></div>
+    </div>
+  </div>
+  <div id="mm"><div id="zone">Brightwater Hamlet</div><div id="mmring"><canvas id="minimap" width="320" height="320"></canvas><div class="n">N</div></div></div>
+  <div id="tracker"></div>
+  <div id="err"></div>
+  <div id="banner"></div>
+  <div id="hint"></div>
+  <div id="loot"></div>
+  <div id="tip"></div>
+  <button id="talk" type="button"></button>
+  <div id="stick" class="touch-only"><div id="knob"></div></div>
+  <div id="ab">
+    <div id="abplate">
+      <svg class="cap l" viewBox="0 0 74 86" aria-hidden="true"><path d="M70 84 L70 30 C 52 34, 40 26, 36 10 C 28 26, 16 30, 4 30 C 14 44, 14 62, 6 76 C 22 70, 40 74, 52 84Z" fill="#2a1a0c" stroke="#d9a632" stroke-width="3"/><path d="M60 78 C 48 70, 32 66, 20 68 C 26 56, 26 44, 20 38 C 32 38, 40 32, 44 24 C 48 36, 56 42, 64 42Z" fill="#2f7f86" stroke="#7a5718" stroke-width="2"/><circle cx="46" cy="54" r="7" fill="#f6d27a" stroke="#4a2e08" stroke-width="2"/></svg>
+      <div id="skillbar"></div>
+      <svg class="cap r" viewBox="0 0 74 86" aria-hidden="true"><path d="M70 84 L70 30 C 52 34, 40 26, 36 10 C 28 26, 16 30, 4 30 C 14 44, 14 62, 6 76 C 22 70, 40 74, 52 84Z" fill="#2a1a0c" stroke="#d9a632" stroke-width="3"/><path d="M60 78 C 48 70, 32 66, 20 68 C 26 56, 26 44, 20 38 C 32 38, 40 32, 44 24 C 48 36, 56 42, 64 42Z" fill="#2f7f86" stroke="#7a5718" stroke-width="2"/><circle cx="46" cy="54" r="7" fill="#f6d27a" stroke="#4a2e08" stroke-width="2"/></svg>
+    </div>
+    <div id="xp"><i></i><b></b></div>
+  </div>
+  <button id="bagbtn" type="button" aria-label="Bag"><svg viewBox="0 0 48 48"><path d="M14 16 C 14 8, 34 8, 34 16" fill="none" stroke="#c8a060" stroke-width="3"/><path d="M8 18 H40 L37 42 C 36 44, 12 44, 11 42Z" fill="#8a5a2e" stroke="#2a1606" stroke-width="2"/><path d="M8 18 H40 L38 24 H10Z" fill="#a8743c"/><circle cx="24" cy="28" r="4" fill="#d9a632" stroke="#4a2e08" stroke-width="1.5"/></svg><b id="bagcount"></b></button>
+  <div id="bag"><h4>Bag <button id="bagx" type="button" aria-label="Close">×</button></h4><div id="baggrid"></div><div id="bagtip">Tap an item to read about it.</div></div>
+</div>
+<div id="dialog"><button id="dlg-x" type="button" aria-label="Close">×</button><div id="dlg-port"></div><div id="dlg-name"></div><div id="dlg-title"></div><div id="dlg-text"></div><button id="dlg-ok" type="button">Continue</button></div>
+<div id="dead"><div>You died<small id="deadt">Back in the village…</small></div></div>
+<div id="done"><div class="card"><h1>Tutorial complete</h1><p>You have a sword, a shield and five skills. The ford is safe.</p><p>An old Gnarlwood Brute (Elite) waits in the north-east clearing if you want a real fight.</p><button class="btn" id="again" type="button">Keep exploring</button><button class="btn ghost" id="newchar" type="button">Make a new hero</button></div></div>
+<script src="game.js"></script>
+</body>
+</html>
