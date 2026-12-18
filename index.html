@@ -320,13 +320,15 @@ button{font-family:inherit}
 // If anything fails while loading, say so on screen instead of hanging on "Preparing the world".
 (function () {
   var shown = false;
-  function say(msg) { var l = document.getElementById('loading'), p = l && l.querySelector('p'); if (!p || shown || getComputedStyle(l).display === 'none') return; shown = true; p.innerHTML = msg; }
-  window.addEventListener('error', function (e) { say('Something went wrong while loading (' + String(e.message || e.type).slice(0, 120) + '). Please reload the page.'); });
-  window.addEventListener('unhandledrejection', function (e) { say('Something went wrong while loading (' + String((e.reason && e.reason.message) || e.reason).slice(0, 120) + '). Please reload the page.'); });
-  setTimeout(function () { say('Still loading. On a slow connection this can take a minute. If it stays here, please reload the page.'); }, 45000);
+  var retry = '<br><button type="button" class="btn" style="margin-top:12px" onclick="location.reload()">Try again</button>';
+  function say(msg, keep) { var l = document.getElementById('loading'), p = l && l.querySelector('p'); if (!p || (shown && !keep) || getComputedStyle(l).display === 'none') return; shown = true; p.innerHTML = msg + retry; }
+  window.__loadError = function (m) { say('Something went wrong while loading. ' + String(m).slice(0, 140), true); };
+  window.addEventListener('error', function (e) { if (e && e.message) say('Something went wrong while loading (' + String(e.message).slice(0, 120) + ').'); });
+  window.addEventListener('unhandledrejection', function (e) { say('Something went wrong while loading (' + String((e.reason && e.reason.message) || e.reason).slice(0, 120) + ').'); });
+  setTimeout(function () { say('Still loading. On a slow connection this can take a minute. If it stays here, tap Try again.'); }, 40000);
 })();
-window.__V = 'mxswdo1q';
+window.__V = 'mxswu6eq';
 </script>
-<script src="game.js?v=mxswdo1q"></script>
+<script src="game.js?v=mxswu6eq"></script>
 </body>
 </html>
