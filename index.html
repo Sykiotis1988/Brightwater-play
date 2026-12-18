@@ -321,14 +321,15 @@ button{font-family:inherit}
 (function () {
   var shown = false;
   var retry = '<br><button type="button" class="btn" style="margin-top:12px" onclick="location.reload()">Try again</button>';
-  function say(msg, keep) { var l = document.getElementById('loading'), p = l && l.querySelector('p'); if (!p || (shown && !keep) || getComputedStyle(l).display === 'none') return; shown = true; p.innerHTML = msg + retry; }
+  function say(msg, keep, noRetry) { var l = document.getElementById('loading'), p = l && l.querySelector('p'); if (!p || (shown && !keep) || getComputedStyle(l).display === 'none') return; shown = !noRetry; if (noRetry) { var n = document.getElementById('slow-note'); if (!n) { n = document.createElement('p'); n.id = 'slow-note'; p.parentNode.insertBefore(n, p.nextSibling); } n.textContent = msg; return; } p.innerHTML = msg + retry; }
   window.__loadError = function (m) { say('Something went wrong while loading. ' + String(m).slice(0, 140), true); };
-  window.addEventListener('error', function (e) { if (e && e.message) say('Something went wrong while loading (' + String(e.message).slice(0, 120) + ').'); });
-  window.addEventListener('unhandledrejection', function (e) { say('Something went wrong while loading (' + String((e.reason && e.reason.message) || e.reason).slice(0, 120) + ').'); });
-  setTimeout(function () { say('Still loading. On a slow connection this can take a minute. If it stays here, tap Try again.'); }, 40000);
+  // only our own page's errors count (browser extensions also report errors here)
+  window.addEventListener('error', function (e) { if (e && e.message && e.filename && e.filename.indexOf(location.origin) === 0) say('Something went wrong while loading (' + String(e.message).slice(0, 120) + ').'); });
+  window.addEventListener('unhandledrejection', function (e) { var st = String((e.reason && e.reason.stack) || ''); if (st && st.indexOf(location.origin) < 0) return; say('Something went wrong while loading (' + String((e.reason && e.reason.message) || e.reason).slice(0, 120) + ').'); });
+  setTimeout(function () { say('Still downloading. On a slow connection this can take a minute.', false, true); }, 40000);
 })();
-window.__V = 'mxswu6eq';
+window.__V = 'mxsx8fiv';
 </script>
-<script src="game.js?v=mxswu6eq"></script>
+<script src="game.js?v=mxsx8fiv"></script>
 </body>
 </html>
